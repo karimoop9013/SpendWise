@@ -8,19 +8,25 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+*{
+    box-sizing:border-box;
+}
+
 body{
     margin:0;
-    font-family:"Segoe UI",Arial;
-    background:#121212;
-    color:#eaeaea;
+    font-family:"Inter",sans-serif;
+    background:#0b0f14;
+    color:#e6e6e6;
 }
 
 header{
     text-align:center;
-    padding:15px;
-    color:#00c853;
-    font-size:22px;
-    font-weight:bold;
+    padding:18px;
+    font-size:20px;
+    font-weight:700;
+    color:#ffffff;
 }
 
 #budgetScreen{
@@ -28,145 +34,161 @@ header{
     display:flex;
     align-items:center;
     justify-content:center;
+    padding:20px;
 }
 
 .box{
-    background:#1e1e1e;
+    background:#111823;
+    border:1px solid #1f2a3a;
     padding:25px;
-    border-radius:12px;
-    width:90%;
+    border-radius:14px;
+    width:100%;
     max-width:420px;
     text-align:center;
 }
 
 input,select{
-    padding:10px;
-    border-radius:8px;
-    border:none;
-    background:#1f1f1f;
+    width:100%;
+    margin:6px 0;
+    padding:12px;
+    border-radius:10px;
+    border:1px solid #263445;
+    background:#0f1621;
     color:white;
 }
 
 button{
-    padding:10px;
+    padding:12px;
     border:none;
-    border-radius:8px;
-    background:#00c853;
+    border-radius:10px;
+    background:#1f6feb;
     color:white;
     cursor:pointer;
     font-weight:600;
 }
 
 .container{
-    width:90%;
-    max-width:1000px;
+    width:95%;
+    max-width:1100px;
     margin:auto;
     padding:20px;
     display:none;
 }
 
+.alert{
+    text-align:center;
+    padding:12px;
+    border-radius:10px;
+    margin:10px 0;
+    display:none;
+    font-weight:600;
+}
+
 .bar{
     width:100%;
     height:10px;
-    background:#333;
+    background:#1a2433;
     border-radius:20px;
     overflow:hidden;
-    margin:10px 0;
 }
 
 .fill{
     height:100%;
     width:0%;
-    background:#00c853;
-}
-
-.alert{
-    text-align:center;
-    padding:10px;
-    border-radius:8px;
-    margin:10px 0;
-    display:none;
+    background:linear-gradient(90deg,#1f6feb,#4aa3ff);
 }
 
 .cards{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:10px;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:12px;
     margin:15px 0;
 }
 
 .card{
-    background:#1e1e1e;
-    padding:12px;
-    border-radius:10px;
+    background:#0f1621;
+    border:1px solid #1f2a3a;
+    padding:14px;
+    border-radius:12px;
     text-align:center;
 }
 
 .form{
     display:grid;
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
     gap:10px;
 }
 
 .filters{
     display:flex;
-    gap:10px;
-    margin:10px 0;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:15px 0;
 }
 
 .filters button{
     flex:1;
-    background:#1f1f1f;
+    background:#0f1621;
+    border:1px solid #1f2a3a;
 }
 
 .filters .active{
-    background:#00c853;
+    background:#1f6feb;
+}
+
+/* ⭐ NEW: SMALL CHART BOX */
+.chartBox{
+    width:220px;
+    height:220px;
+    margin:20px auto;
 }
 
 table{
     width:100%;
-    margin-top:10px;
+    margin-top:15px;
     border-collapse:collapse;
-    background:#1e1e1e;
+    background:#0f1621;
 }
 
 th,td{
     padding:10px;
-    border-bottom:1px solid #333;
+    border-bottom:1px solid #1f2a3a;
     text-align:center;
 }
 
 .delete{
-    background:#ff4d4d;
+    background:#ef4444;
     border:none;
-    padding:5px 8px;
+    padding:6px 10px;
     border-radius:6px;
+    color:white;
 }
 
 .exportBox{
     display:flex;
-    gap:10px;
+    gap:8px;
+    flex-wrap:wrap;
     margin-top:10px;
 }
 
-small{
-    color:#aaa;
+.exportBox button{
+    flex:1;
+    background:#0f1621;
+    border:1px solid #1f2a3a;
 }
 </style>
 </head>
 
 <body>
 
-<!-- BUDGET -->
 <div id="budgetScreen">
     <div class="box">
-        <h2>💰 Set Budget</h2>
-        <input id="budgetInput" type="number" placeholder="Budget">
-        <button onclick="setBudget()">Start</button>
+        <h2>💰 حدد الميزانية ي باشا</h2>
+        <input id="budgetInput" type="number">
+        <button onclick="setBudget()">يلا بينا </button>
     </div>
 </div>
 
-<!-- APP -->
 <header>SpendWise</header>
 
 <div class="container" id="app">
@@ -184,16 +206,14 @@ small{
     <div class="card"><h3>Count</h3><p id="count">0</p></div>
 </div>
 
-<!-- FORM -->
 <div class="form">
     <input id="title" placeholder="Name">
     <input id="amount" type="number" placeholder="Amount">
-    <input id="note" placeholder="Note (optional)">
+    <input id="note" placeholder="Note">
     <input id="date" type="date">
     <button onclick="addExpense()">Add</button>
 </div>
 
-<!-- FILTER -->
 <div class="filters">
     <button onclick="setFilter('day')" class="active">Day</button>
     <button onclick="setFilter('week')">Week</button>
@@ -201,7 +221,6 @@ small{
     <button onclick="setFilter('year')">Year</button>
 </div>
 
-<!-- EXPORT -->
 <div class="exportBox">
     <button onclick="exportData('day')">Export Day</button>
     <button onclick="exportData('week')">Export Week</button>
@@ -209,7 +228,10 @@ small{
     <button onclick="exportData('year')">Export Year</button>
 </div>
 
-<canvas id="chart"></canvas>
+<!-- ⭐ SMALL CHART -->
+<div class="chartBox">
+    <canvas id="chart"></canvas>
+</div>
 
 <table>
 <thead>
@@ -233,7 +255,6 @@ let budget = Number(localStorage.getItem("budget")) || 0;
 let filter = "day";
 let chart;
 
-/* BUDGET */
 function setBudget(){
     let b=document.getElementById("budgetInput").value;
     if(!b) return;
@@ -243,9 +264,10 @@ function setBudget(){
 
     document.getElementById("budgetScreen").style.display="none";
     document.getElementById("app").style.display="block";
+
+    render();
 }
 
-/* ADD */
 function addExpense(){
     let title=document.getElementById("title").value;
     let amount=Number(document.getElementById("amount").value);
@@ -254,26 +276,18 @@ function addExpense(){
 
     if(!title || !amount || !date) return;
 
-    expenses.push({
-        id:Date.now(),
-        title,
-        amount,
-        note,
-        date
-    });
-
+    expenses.push({id:Date.now(),title,amount,note,date});
     localStorage.setItem("expenses",JSON.stringify(expenses));
+
     render();
 }
 
-/* DELETE */
 function deleteExpense(id){
     expenses=expenses.filter(e=>e.id!==id);
     localStorage.setItem("expenses",JSON.stringify(expenses));
     render();
 }
 
-/* FILTER */
 function setFilter(type){
     filter=type;
     document.querySelectorAll(".filters button")
@@ -282,7 +296,6 @@ function setFilter(type){
     render();
 }
 
-/* DATA */
 function getData(){
     let now=new Date();
 
@@ -296,14 +309,12 @@ function getData(){
     });
 }
 
-/* EXPORT */
 function exportData(type){
     let data=getData();
-
     let csv="Title,Amount,Note,Date\n";
 
     data.forEach(e=>{
-        csv+=`${e.title},${e.amount},${e.note || ""},${e.date}\n`;
+        csv+=`${e.title},${e.amount},${e.note||""},${e.date}\n`;
     });
 
     let blob=new Blob([csv],{type:"text/csv"});
@@ -315,7 +326,6 @@ function exportData(type){
     a.click();
 }
 
-/* CHART */
 function renderChart(data){
     let cats={};
 
@@ -330,11 +340,13 @@ function renderChart(data){
         data:{
             labels:Object.keys(cats),
             datasets:[{data:Object.values(cats)}]
+        },
+        options:{
+            maintainAspectRatio:false
         }
     });
 }
 
-/* RENDER */
 function render(){
     let data=getData();
     let list=document.getElementById("list");
@@ -349,7 +361,7 @@ function render(){
         <tr>
             <td>${e.title}</td>
             <td>${e.amount}</td>
-            <td>${e.note || "-"}</td>
+            <td>${e.note||"-"}</td>
             <td>${e.date}</td>
             <td><button class="delete" onclick="deleteExpense(${e.id})">X</button></td>
         </tr>`;
@@ -369,12 +381,10 @@ function render(){
 
     if(percent>=100){
         alert.style.display="block";
-        alert.style.background="#ff3b3b";
-        alert.innerText="🚨 Budget Exceeded!";
+        alert.innerText="فلوسك خلصت ي باشا قولت خلي بالك من المصاريف شويه ";
     } else if(percent>=80){
         alert.style.display="block";
-        alert.style.background="#ff9800";
-        alert.innerText="⚠️ High Spending Warning!";
+        alert.innerText="صرفت كتير خلي بالك";
     } else {
         alert.style.display="none";
     }
@@ -383,6 +393,7 @@ function render(){
 }
 
 render();
+
 </script>
 
 </body>
