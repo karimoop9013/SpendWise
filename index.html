@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpendWise</title>
+<link rel="icon" type="image/png" href="icon.png.jpeg">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family:"Segoe UI",Arial;
+    background:#121212;
+    color:#eaeaea;
+}
+
+header{
+    text-align:center;
+    padding:15px;
+    color:#00c853;
+    font-size:22px;
+    font-weight:bold;
+}
+
+#budgetScreen{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.box{
+    background:#1e1e1e;
+    padding:25px;
+    border-radius:12px;
+    width:90%;
+    max-width:420px;
+    text-align:center;
+}
+
+input,select{
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    background:#1f1f1f;
+    color:white;
+}
+
+button{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+    background:#00c853;
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:auto;
+    padding:20px;
+    display:none;
+}
+
+.bar{
+    width:100%;
+    height:10px;
+    background:#333;
+    border-radius:20px;
+    overflow:hidden;
+    margin:10px 0;
+}
+
+.fill{
+    height:100%;
+    width:0%;
+    background:#00c853;
+}
+
+.alert{
+    text-align:center;
+    padding:10px;
+    border-radius:8px;
+    margin:10px 0;
+    display:none;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin:15px 0;
+}
+
+.card{
+    background:#1e1e1e;
+    padding:12px;
+    border-radius:10px;
+    text-align:center;
+}
+
+.form{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+    margin:10px 0;
+}
+
+.filters button{
+    flex:1;
+    background:#1f1f1f;
+}
+
+.filters .active{
+    background:#00c853;
+}
+
+table{
+    width:100%;
+    margin-top:10px;
+    border-collapse:collapse;
+    background:#1e1e1e;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid #333;
+    text-align:center;
+}
+
+.delete{
+    background:#ff4d4d;
+    border:none;
+    padding:5px 8px;
+    border-radius:6px;
+}
+
+.exportBox{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+small{
+    color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<!-- BUDGET -->
+<div id="budgetScreen">
+    <div class="box">
+        <h2>💰 Set Budget</h2>
+        <input id="budgetInput" type="number" placeholder="Budget">
+        <button onclick="setBudget()">Start</button>
+    </div>
+</div>
+
+<!-- APP -->
+<header>SpendWise</header>
+
+<div class="container" id="app">
+
+<div class="alert" id="alert"></div>
+
+<div class="bar">
+    <div class="fill" id="fill"></div>
+</div>
+
+<div class="cards">
+    <div class="card"><h3>Total</h3><p id="total">0</p></div>
+    <div class="card"><h3>Budget</h3><p id="budget">0</p></div>
+    <div class="card"><h3>Remaining</h3><p id="remain">0</p></div>
+    <div class="card"><h3>Count</h3><p id="count">0</p></div>
+</div>
+
+<!-- FORM -->
+<div class="form">
+    <input id="title" placeholder="Name">
+    <input id="amount" type="number" placeholder="Amount">
+    <input id="note" placeholder="Note (optional)">
+    <input id="date" type="date">
+    <button onclick="addExpense()">Add</button>
+</div>
+
+<!-- FILTER -->
+<div class="filters">
+    <button onclick="setFilter('day')" class="active">Day</button>
+    <button onclick="setFilter('week')">Week</button>
+    <button onclick="setFilter('month')">Month</button>
+    <button onclick="setFilter('year')">Year</button>
+</div>
+
+<!-- EXPORT -->
+<div class="exportBox">
+    <button onclick="exportData('day')">Export Day</button>
+    <button onclick="exportData('week')">Export Week</button>
+    <button onclick="exportData('month')">Export Month</button>
+    <button onclick="exportData('year')">Export Year</button>
+</div>
+
+<canvas id="chart"></canvas>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Amount</th>
+<th>Note</th>
+<th>Date</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="list"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+let budget = Number(localStorage.getItem("budget")) || 0;
+let filter = "day";
+let chart;
+
+/* BUDGET */
+function setBudget(){
+    let b=document.getElementById("budgetInput").value;
+    if(!b) return;
+
+    budget=Number(b);
+    localStorage.setItem("budget",budget);
+
+    document.getElementById("budgetScreen").style.display="none";
+    document.getElementById("app").style.display="block";
+}
+
+/* ADD */
+function addExpense(){
+    let title=document.getElementById("title").value;
+    let amount=Number(document.getElementById("amount").value);
+    let note=document.getElementById("note").value;
+    let date=document.getElementById("date").value;
+
+    if(!title || !amount || !date) return;
+
+    expenses.push({
+        id:Date.now(),
+        title,
+        amount,
+        note,
+        date
+    });
+
+    localStorage.setItem("expenses",JSON.stringify(expenses));
+    render();
+}
+
+/* DELETE */
+function deleteExpense(id){
+    expenses=expenses.filter(e=>e.id!==id);
+    localStorage.setItem("expenses",JSON.stringify(expenses));
+    render();
+}
+
+/* FILTER */
+function setFilter(type){
+    filter=type;
+    document.querySelectorAll(".filters button")
+    .forEach(b=>b.classList.remove("active"));
+    event.target.classList.add("active");
+    render();
+}
+
+/* DATA */
+function getData(){
+    let now=new Date();
+
+    return expenses.filter(e=>{
+        let d=new Date(e.date);
+
+        if(filter==="day") return d.toDateString()===now.toDateString();
+        if(filter==="week"){let w=new Date();w.setDate(now.getDate()-7);return d>=w;}
+        if(filter==="month") return d.getMonth()===now.getMonth();
+        if(filter==="year") return d.getFullYear()===now.getFullYear();
+    });
+}
+
+/* EXPORT */
+function exportData(type){
+    let data=getData();
+
+    let csv="Title,Amount,Note,Date\n";
+
+    data.forEach(e=>{
+        csv+=`${e.title},${e.amount},${e.note || ""},${e.date}\n`;
+    });
+
+    let blob=new Blob([csv],{type:"text/csv"});
+    let url=URL.createObjectURL(blob);
+
+    let a=document.createElement("a");
+    a.href=url;
+    a.download=`expenses-${type}.csv`;
+    a.click();
+}
+
+/* CHART */
+function renderChart(data){
+    let cats={};
+
+    data.forEach(e=>{
+        cats[e.title]=(cats[e.title]||0)+e.amount;
+    });
+
+    if(chart) chart.destroy();
+
+    chart=new Chart(document.getElementById("chart"),{
+        type:"doughnut",
+        data:{
+            labels:Object.keys(cats),
+            datasets:[{data:Object.values(cats)}]
+        }
+    });
+}
+
+/* RENDER */
+function render(){
+    let data=getData();
+    let list=document.getElementById("list");
+
+    let total=0;
+    list.innerHTML="";
+
+    data.forEach(e=>{
+        total+=e.amount;
+
+        list.innerHTML+=`
+        <tr>
+            <td>${e.title}</td>
+            <td>${e.amount}</td>
+            <td>${e.note || "-"}</td>
+            <td>${e.date}</td>
+            <td><button class="delete" onclick="deleteExpense(${e.id})">X</button></td>
+        </tr>`;
+    });
+
+    let remain=budget-total;
+    let percent=budget?(total/budget)*100:0;
+
+    document.getElementById("total").innerText=total;
+    document.getElementById("budget").innerText=budget;
+    document.getElementById("remain").innerText=remain;
+    document.getElementById("count").innerText=data.length;
+
+    document.getElementById("fill").style.width=percent+"%";
+
+    let alert=document.getElementById("alert");
+
+    if(percent>=100){
+        alert.style.display="block";
+        alert.style.background="#ff3b3b";
+        alert.innerText="🚨 Budget Exceeded!";
+    } else if(percent>=80){
+        alert.style.display="block";
+        alert.style.background="#ff9800";
+        alert.innerText="⚠️ High Spending Warning!";
+    } else {
+        alert.style.display="none";
+    }
+
+    renderChart(data);
+}
+
+render();
+</script>
+
+</body>
+</html>
